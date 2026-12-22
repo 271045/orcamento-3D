@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Orçamento 3D — 3D rochaSlima</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#F57C00">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Orçamento 3D">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    :root {
+      --green: #1B7A43;
+      --green-dark: #145C32;
+      --green-soft: #E8F5EE;
+      --orange: #F57C00;
+      --orange-dark: #D96B00;
+      --orange-soft: #FFF3E0;
+      --bg: #F4F6F5;
+      --card: #FFFFFF;
+      --text: #1F2933;
+      --muted: #616E7C;
+      --border: #DCE2E0;
+      --danger: #C62828;
+      --danger-soft: #FFEBEE;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 24px;
+    }
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    header {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      border-top: 4px solid var(--green);
+    }
+    .logo-box {
+      width: 46px; height: 46px;
+      border-radius: 10px;
+      background: var(--green-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: var(--green); font-size: 16px;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .logo-upload-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .logo-preview-cfg {
+      width: 52px; height: 52px;
+      border-radius: 10px;
+      background: var(--green-soft);
+      border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: var(--green); font-size: 16px;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .logo-preview-cfg img { width: 100%; height: 100%; object-fit: cover; }
+    header h1 { font-size: 17px; color: var(--green-dark); line-height: 1.2; }
+    header p { font-size: 12px; color: var(--muted); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--card);
+      padding: 5px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 6px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--green);
+      color: #FFF;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--green-dark);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="number"], input[type="password"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      color: var(--text);
+      background: #FFF;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--green);
+    }
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .field { margin-bottom: 10px; }
+
+    /* Acessórios na calculadora */
+    .acc-list { display: flex; flex-direction: column; gap: 8px; }
+    .acc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #FAFBFB;
+    }
+    .acc-row.selected {
+      border-color: var(--orange);
+      background: var(--orange-soft);
+    }
+    .acc-info { flex: 1; min-width: 0; }
+    .acc-name { font-size: 13px; font-weight: 700; color: var(--text); }
+    .acc-price { font-size: 11px; color: var(--muted); }
+    .qty-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qty-btn {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #FFF;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .qty-btn:active { background: var(--green-soft); }
+    .qty-val {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .acc-summary {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--orange-dark);
+    }
+
+    /* Config acessórios */
+    .cfg-acc-item {
+      display: grid;
+      grid-template-columns: 1fr 90px 36px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .btn-icon {
+      height: 38px;
+      border: none;
+      border-radius: 8px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Toggles / expand */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .expand-panel {
+      display: none;
+      padding: 10px;
+      border-radius: 10px;
+      background: #F8FAF9;
+      border: 1px solid var(--border);
+      margin-top: 6px;
+    }
+    .expand-panel.open { display: block; }
+    .expand-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+
+    /* Botões compactos de arredondamento (1 linha, 4 botões) */
+    .round-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .round-grid .opt-btn {
+      padding: 6px 4px;
+      font-size: 11px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* Botões compactos de margem (3 por linha) */
+    .margin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .margin-grid .opt-btn {
+      padding: 6px 6px;
+      font-size: 11.5px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .opt-btn {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #FFF;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .opt-btn.active {
+      background: var(--green);
+      color: #FFF;
+      border-color: var(--green);
+    }
+
+    /* Resultado */
+    .result-box {
+      background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+      color: #FFF;
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .result-label { font-size: 12px; opacity: 0.9; font-weight: 600; }
+    .result-value { font-size: 32px; font-weight: 900; margin: 2px 0; }
+    .result-sub { font-size: 12px; opacity: 0.9; }
+    .code-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.2);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+
+    .costs-box {
+      background: #F8FAF9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+    .costs-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+    }
+
+    /* Botões */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.15s;
+    }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-orange { background: var(--orange); color: #FFF; }
+    .btn-orange:active { background: var(--orange-dark); }
+    .btn-outline-orange { background: #FFF; color: var(--orange-dark); border: 1.5px solid var(--orange); }
+    .btn-green { background: var(--green); color: #FFF; }
+    .btn-outline { background: #FFF; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
+
+    /* Histórico */
+    .hist-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #FFF;
+    }
+    .hist-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hist-desc { font-weight: 800; font-size: 14px; }
+    .hist-price { font-weight: 900; font-size: 15px; color: var(--green-dark); white-space: nowrap; }
+    .hist-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+    .tag-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--orange-soft);
+      color: var(--orange-dark);
+      cursor: pointer;
+    }
+    .tag-acc {
+      background: #EEF2FF;
+      color: #3730A3;
+    }
+    .hist-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .decoder-out {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--green-soft);
+      font-size: 13px;
+      color: var(--green-dark);
+      font-weight: 600;
+    }
+
+    .wa-preview {
+      width: 100%;
+      min-height: 110px;
+      font-size: 12px;
+      font-family: inherit;
+      background: #F0F7F3;
+      border: 1px solid #C8E6D5;
+      color: var(--text);
+      resize: vertical;
+    }
+
+    .lock-box {
+      text-align: center;
+      padding: 20px 10px;
+    }
+    .lock-box input { max-width: 180px; margin: 10px auto; text-align: center; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1F2933;
+      color: #FFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+      z-index: 999;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.green { background: var(--green); }
+    .toast.orange { background: var(--orange-dark); }
+
+    footer {
+      text-align: center;
+      padding: 14px 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo-box" id="header-logo">3D</div>
+      <div>
+        <h1 id="header-brand">3D rochaSlima</h1>
+        <p id="header-sub">@3d_rochaslima</p>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="calculadora">Orçamento</button>
+      <button type="button" class="tab-btn" data-tab="historico">Histórico</button>
+      <button type="button" class="tab-btn" data-tab="config">Config</button>
+    </div>
+
+    <!-- ABA ORÇAMENTO -->
+    <section id="tab-calculadora" class="tab-panel active">
+      <div class="card">
+        <div class="card-title">
+          <span>Dados do Projeto</span>
+          <button type="button" id="btn-test-example" class="btn btn-outline btn-sm">Exemplo</button>
+        </div>
+
+        <div class="field">
+          <label for="inp-desc">Descrição da peça</label>
+          <input type="text" id="inp-desc" placeholder="Ex.: Chaveiro NFC personalizado">
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="inp-horas">Horas</label>
+            <input type="number" id="inp-horas" min="0" step="1" value="0">
+          </div>
+          <div class="field">
+            <label for="inp-minutos">Minutos</label>
+            <input type="number" id="inp-minutos" min="0" max="59" step="1" value="0">
+          </div>
+          <div class="field">
+            <label for="inp-gramas">Gramas (g)</label>
+            <input type="number" id="inp-gramas" min="0" step="0.1" value="0">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="inp-fil">Material / Filamento</label>
+            <select id="inp-fil">
+              <option value="pla">PLA</option>
+              <option value="petg">PETG</option>
+              <option value="tpu">TPU</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inp-qtd">Quantidade (peças)</label>
+            <input type="number" id="inp-qtd" min="1" step="1" value="1">
+          </div>
+        </div>
+      </div>
+
+      <!-- ACESSÓRIOS NO ORÇAMENTO (recolhível por check) -->
+      <div class="card">
+        <div class="toggle-row" style="padding:0;">
+          <label class="toggle-left" for="chk-acc" style="margin:0;cursor:pointer;color:var(--green-dark);font-size:14px;font-weight:800;">
+            <input type="checkbox" id="chk-acc">
+            <span>Acessórios do projeto</span>
+          </label>
+          <span id="acc-total-badge" style="font-size:12px;font-weight:800;color:var(--orange-dark);">R$ 0,00</span>
+        </div>
+        <div id="panel-acc" class="expand-panel" style="margin-top:10px;background:#FFF;">
+          <div id="calc-acc-list" class="acc-list"></div>
+          <div id="acc-summary-row" class="acc-summary" style="display:none;">
+            <span>Total acessórios (<span id="acc-sum-mode">por peça</span>)</span>
+            <span id="acc-sum-val">R$ 0,00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- OPÇÕES (Arredondamento & Margem) -->
+      <div class="card">
+        <div class="toggle-row">
+          <label class="toggle-left" for="chk-round" style="margin:0;cursor:pointer;color:var(--text);">
+            <input type="checkbox" id="chk-round">
+            <span>Arredondar valor final</span>
+          </label>
+        </div>
+        <div id="panel-round" class="expand-panel">
+          <div class="expand-title">Regra de arredondamento</div>
+          <div id="round-opts" class="round-grid">
+            <button type="button" class="opt-btn" data-rval="0.50">0,50</button>
+            <button type="button" class="opt-btn" data-rval="0.90">0,90</button>
+            <button type="button" class="opt-btn active" data-rval="1.00">1,00</button>
+            <button type="button" class="opt-btn" data-rval="5.00">5,00</button>
+          </div>
+        </div>
+
+        <div id="wrap-margin-toggle" class="toggle-row" style="margin-top:8px;border-top:1px solid var(--border);padding-top:10px;">
+          <label class="toggle-left" for="chk-margin" style="margin:0;cursor:pointer;color:var(--text);">
+            <input type="checkbox" id="chk-margin">
+            <span>Ajustar margem neste orçamento</span>
+          </label>
+        </div>
+        <div id="panel-margin" class="expand-panel">
+          <div class="expand-title">Margem de lucro</div>
+          <div id="margin-opts" class="margin-grid">
+            <button type="button" class="opt-btn" data-mval="0">0%</button>
+            <button type="button" class="opt-btn" data-mval="15">15%</button>
+            <button type="button" class="opt-btn" data-mval="30">30%</button>
+            <button type="button" class="opt-btn" data-mval="50">50%</button>
+            <button type="button" class="opt-btn" data-mval="70">70%</button>
+            <button type="button" class="opt-btn" data-mval="100">100%</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTADO -->
+      <div class="result-box">
+        <div class="result-label">Valor Total do Orçamento</div>
+        <div class="result-value" id="res-total">R$ 0,00</div>
+        <div class="result-sub" id="res-unit">1 peça • R$ 0,00 / un</div>
+        <div class="code-badge" id="res-code" title="Toque para copiar o código">0M0G-P-X1</div>
+      </div>
+
+      <div id="costs-box" class="costs-box" style="display:none;"></div>
+
+      <div class="card">
+        <div class="card-title"><span>Mensagem para WhatsApp</span></div>
+        <textarea id="wa-preview" class="wa-preview" readonly></textarea>
+      </div>
+
+      <div class="grid-2">
+        <button type="button" id="btn-save" class="btn btn-orange">Salvar no Histórico</button>
+        <button type="button" id="btn-copy" class="btn btn-outline-orange">Copiar orçamento</button>
+        <a id="btn-wa" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-green">WhatsApp</a>
+        <button type="button" id="btn-clear" class="btn btn-outline">Limpar</button>
+      </div>
+    </section>
+
+    <!-- ABA HISTÓRICO -->
+    <section id="tab-historico" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Buscar Orçamentos</span>
+          <button type="button" id="btn-toggle-decoder" class="btn btn-outline btn-sm">Decodificar</button>
+        </div>
+        <input type="text" id="hist-search" placeholder="Buscar por descrição ou código (aceita Ref.:)...">
+
+        <div id="decoder-panel" class="expand-panel" style="margin-top:10px;">
+          <div class="expand-title">Consultar / Decodificar Código (Direto ou Discreto)</div>
+          <input type="text" id="decoder-input" placeholder="Ex.: Ref.: 5K-1Y-A-3 ou 200M70G-P-X3">
+          <div id="decoder-output" class="decoder-out" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Orçamentos Salvos (<span id="hist-count">0</span>)</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" id="btn-copy-tsv" class="btn btn-outline btn-sm">Copiar TSV</button>
+            <button type="button" id="btn-clear-hist" class="btn btn-danger-soft btn-sm">Limpar tudo</button>
+          </div>
+        </div>
+        <div id="hist-list"></div>
+      </div>
+    </section>
+
+    <!-- ABA CONFIG -->
+    <section id="tab-config" class="tab-panel">
+      <div id="config-lock" class="card lock-box">
+        <h3 style="color:var(--green-dark);margin-bottom:4px;">Área Protegida</h3>
+        <p style="font-size:12px;color:var(--muted);">Digite a senha para editar custos, acessórios e código.</p>
+        <input type="password" id="cfg-pin-input" placeholder="Senha (padrão: 3311)">
+        <div>
+          <button type="button" id="btn-unlock-cfg" class="btn btn-green">Desbloquear</button>
+        </div>
+      </div>
+
+      <div id="config-content" style="display:none;">
+        <!-- 1. Marca -->
+        <div class="card">
+          <div class="card-title">
+            <span>1. Marca e Aparência</span>
+            <button type="button" id="btn-lock-cfg" class="btn btn-outline btn-sm">Bloquear</button>
+          </div>
+          <div class="field">
+            <label>Logomarca</label>
+            <div class="logo-upload-row">
+              <div class="logo-preview-cfg" id="cfg-logo-preview">3D</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;flex:1;">
+                <label for="cfg-logo-input" class="btn btn-outline-orange btn-sm" style="margin:0;cursor:pointer;">Subir logo</label>
+                <input type="file" id="cfg-logo-input" accept="image/*" style="display:none;">
+                <button type="button" id="btn-remove-logo" class="btn btn-danger-soft btn-sm">Remover</button>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cfg-brand">Nome da loja (pode deixar em branco)</label>
+            <input type="text" id="cfg-brand" placeholder="Opcional">
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="cfg-instagram">Instagram / Subtítulo (pode deixar em branco)</label>
+              <input type="text" id="cfg-instagram" placeholder="Opcional">
+            </div>
+            <div class="field">
+              <label for="cfg-senha">Nova senha</label>
+              <input type="password" id="cfg-senha" placeholder="Manter atual">
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Custos -->
+        <div class="card">
+          <div class="card-title"><span>2. Parâmetros de Cálculo</span></div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="cfg-pla">PLA (R$/kg)</label>
+              <input type="number" id="cfg-pla" step="0.01">
+            </div>
+            <div class="field">
+              <label for="cfg-petg">PETG (R$/kg)</label>
+              <input type="number" id="cfg-petg" step="0.01">
+            </div>
+            <div class="field">
+              <label for="cfg-tpu">TPU (R$/kg)</label>
+              <input type="number" id="cfg-tpu" step="0.01">
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="cfg-kwh">Energia (R$/kWh)</label>
+              <input type="number" id="cfg-kwh" step="0.01">
+            </div>
+            <div class="field">
+              <label for="cfg-watts">Potência (W)</label>
+              <input type="number" id="cfg-watts" step="1">
+            </div>
+            <div class="field">
+              <label for="cfg-dep">Máquina (R$/h)</label>
+              <input type="number" id="cfg-dep" step="0.01">
+            </div>
+          </div>
+          <div class="field">
+            <label for="cfg-margem">Margem padrão (%)</label>
+            <input type="number" id="cfg-margem" step="1">
+          </div>
+          <div class="toggle-row">
+            <span>Mostrar custos internos no orçamento</span>
+            <input type="checkbox" id="cfg-show-custos">
+          </div>
+          <div class="toggle-row">
+            <span>Mostrar ajuste de margem no orçamento</span>
+            <input type="checkbox" id="cfg-show-margem">
+          </div>
+        </div>
+
+        <!-- 3. Código do Orçamento -->
+        <div class="card">
+          <div class="card-title"><span>3. Código do Orçamento</span></div>
+          <div class="field">
+            <label for="cfg-code-mode">Formato do código enviado no WhatsApp</label>
+            <select id="cfg-code-mode">
+              <option value="direto">Direto (ex.: 200M70G-P-X1)</option>
+              <option value="discreto">Discreto Base36 (ex.: 5K-1Y-A-1)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 4. Acessórios -->
+        <div class="card">
+          <div class="card-title"><span>4. Acessórios e Valores</span></div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Defina o valor unitário de cada acessório que poderá ser somado ao projeto.</p>
+          <div id="cfg-acc-list"></div>
+          <button type="button" id="btn-add-acc" class="btn btn-outline-orange btn-sm" style="margin-top:4px;width:100%;">+ Adicionar acessório</button>
+          <div class="toggle-row" style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px;">
+            <span>Listar acessórios na mensagem do WhatsApp</span>
+            <input type="checkbox" id="cfg-show-acc-wa">
+          </div>
+        </div>
+
+        <button type="button" id="btn-save-cfg" class="btn btn-orange" style="width:100%;">Salvar Configurações</button>
+      </div>
+    </section>
+
+    <footer>by ®rvrs2026</footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      var KEY_CFG = "orc3d_config_v1";
+      var KEY_HIST = "orc3d_historico_v1";
+      var KEY_LOGO = "orc3d_logo_v1";
+
+      var DEFAULT_ACESSORIOS = [
+        { id: "ima6", nome: "Ímã 6mm", valor: 1.00 },
+        { id: "ima9", nome: "Ímã 9mm", valor: 1.50 },
+        { id: "switch", nome: "Switch teclado", valor: 2.50 },
+        { id: "argola", nome: "Argola chaveiro", valor: 1.00 },
+        { id: "nfc", nome: "NFC", valor: 2.00 }
+      ];
+
+      var DEFAULT_CFG = {
+        brand: "3D rochaSlima",
+        instagram: "@3d_rochaslima",
+        senha: "3311",
+        pla: 120,
+        petg: 130,
+        tpu: 160,
+        kwh: 0.78,
+        watts: 120,
+        depHora: 1.50,
+        margemPadrao: 100,
+        mostrarCustos: true,
+        mostrarMargem: true,
+        codeMode: "direto",
+        mostrarAccWa: true,
+        acessorios: DEFAULT_ACESSORIOS
+      };
+
+      var SIGLA_DIRETA = { pla: "P", petg: "E", tpu: "T" };
+      var SIGLA_DISCRETA = { pla: "A", petg: "B", tpu: "C" };
+      var MAT_POR_DIRETA = { P: "PLA", E: "PETG", T: "TPU" };
+      var MAT_POR_DISCRETA = { A: "PLA", B: "PETG", C: "TPU" };
+      var FIL_POR_SIGLA = { P: "pla", E: "petg", T: "tpu", A: "pla", B: "petg", C: "tpu" };
+
+      function byId(id) { return document.getElementById(id); }
+
+      function loadJSON(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (!raw) return JSON.parse(JSON.stringify(fallback));
+          return JSON.parse(raw);
+        } catch (e) {
+          return JSON.parse(JSON.stringify(fallback));
+        }
+      }
+
+      function saveJSON(key, val) {
+        localStorage.setItem(key, JSON.stringify(val));
+      }
+
+      var config = Object.assign({}, DEFAULT_CFG, loadJSON(KEY_CFG, DEFAULT_CFG));
+      if (!Array.isArray(config.acessorios)) {
+        config.acessorios = JSON.parse(JSON.stringify(DEFAULT_ACESSORIOS));
+      }
+      var historico = loadJSON(KEY_HIST, []);
+      var configUnlocked = false;
+
+      var calc = {
+        desc: "",
+        horas: 0,
+        minutos: 0,
+        gramas: 0,
+        filId: "pla",
+        qtd: 1,
+        accAtivo: false,
+        arredAtivo: false,
+        regraArred: "1.00",
+        margemAtiva: false,
+        margemValor: config.margemPadrao,
+        margemDoHistorico: false,
+        acessoriosQtd: {}
+      };
+
+      function fmtBRL(v) {
+        return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
+
+      function fmtNum(v, dec) {
+        return Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      }
+
+      var toastTimer;
+      function showToast(msg, cls) {
+        var t = byId("toast");
+        t.textContent = msg;
+        t.className = "toast show" + (cls ? " " + cls : "");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.className = "toast"; }, 2400);
+      }
+
+      function limparTermoBusca(txt) {
+        return String(txt || "").trim().replace(/^REF\.?:?\s*/i, "").toUpperCase();
+      }
+
+      function gerarCodigo(horas, minutos, gramas, filId, qtd, modo) {
+        var totalMin = Math.round((Number(horas) || 0) * 60 + (Number(minutos) || 0));
+        var totalG = Math.round(Number(gramas) || 0);
+        var q = Math.max(1, Math.round(Number(qtd) || 1));
+        var f = String(filId || "pla").toLowerCase();
+        if (modo === "discreto") {
+          var s = SIGLA_DISCRETA[f] || "Z";
+          return totalMin.toString(36).toUpperCase() + "-" + totalG.toString(36).toUpperCase() + "-" + s + "-" + q.toString(36).toUpperCase();
+        }
+        var sd = SIGLA_DIRETA[f] || "O";
+        return totalMin + "M" + totalG + "G-" + sd + "-X" + q;
+      }
+
+      function decodificarCodigo(codigo) {
+        var limpo = limparTermoBusca(codigo);
+        if (!limpo) return null;
+
+        var mDir = limpo.match(/^(\d+)M(\d+)G(?:-([A-Z]))?(?:-X(\d+))?$/);
+        if (mDir) {
+          var totalMin = parseInt(mDir[1], 10);
+          var g = parseInt(mDir[2], 10);
+          var sig = mDir[3] || null;
+          var q = mDir[4] ? parseInt(mDir[4], 10) : null;
+          return {
+            formato: "direto",
+            minutosTotais: totalMin,
+            horas: Math.floor(totalMin / 60),
+            minutos: totalMin % 60,
+            gramas: g,
+            material: sig ? (MAT_POR_DIRETA[sig] || "OUTRO") : null,
+            filId: sig ? (FIL_POR_SIGLA[sig] || null) : null,
+            quantidade: q
+          };
+        }
+
+        var partes = limpo.split("-");
+        var b36 = /^[0-9A-Z]+$/;
+        if ((partes.length === 2 || partes.length === 4) && b36.test(partes[0]) && b36.test(partes[1])) {
+          var tm = parseInt(partes[0], 36);
+          var gr = parseInt(partes[1], 36);
+          var mat = null, fil = null, qtd = null;
+          if (partes.length === 4) {
+            if (!b36.test(partes[3])) return null;
+            mat = MAT_POR_DISCRETA[partes[2]] || "OUTRO";
+            fil = FIL_POR_SIGLA[partes[2]] || null;
+            qtd = parseInt(partes[3], 36);
+          }
+          return {
+            formato: "discreto",
+            minutosTotais: tm,
+            horas: Math.floor(tm / 60),
+            minutos: tm % 60,
+            gramas: gr,
+            material: mat,
+            filId: fil,
+            quantidade: qtd
+          };
+        }
+        return null;
+      }
+
+      function getAcessoriosSelecionados() {
+        var list = [];
+        var totalPorPeca = 0;
+        for (var i = 0; i < config.acessorios.length; i++) {
+          var a = config.acessorios[i];
+          var q = Math.max(0, parseInt(calc.acessoriosQtd[a.id], 10) || 0);
+          if (q > 0) {
+            var sub = q * Number(a.valor || 0);
+            totalPorPeca += sub;
+            list.push({ id: a.id, nome: a.nome, valor: Number(a.valor || 0), qtd: q, subtotal: sub });
+          }
+        }
+        return { itens: list, totalPorPeca: totalPorPeca };
+      }
+
+      function compute() {
+        var horasDec = (Number(calc.horas) || 0) + (Number(calc.minutos) || 0) / 60;
+        var g = Number(calc.gramas) || 0;
+        var qtd = Math.max(1, parseInt(calc.qtd, 10) || 1);
+
+        var precoKg = Number(config[calc.filId] || config.pla || 120);
+        var custoFil = (g / 1000) * precoKg;
+        var custoEnergia = horasDec * (Number(config.watts) / 1000) * Number(config.kwh);
+        var custoMaq = horasDec * Number(config.depHora);
+        var custoBase = custoFil + custoEnergia + custoMaq;
+
+        var margem = (calc.margemAtiva && config.mostrarMargem)
+          ? Math.max(0, Number(calc.margemValor))
+          : (calc.margemDoHistorico && calc.margemValor != null)
+            ? Math.max(0, Number(calc.margemValor))
+            : Number(config.margemPadrao || 0);
+
+        var precoImpressaoUnit = custoBase * (1 + margem / 100);
+        var acc = getAcessoriosSelecionados();
+        var unitBruto = precoImpressaoUnit + acc.totalPorPeca;
+
+        var unitFinal = unitBruto;
+        if (calc.arredAtivo) {
+          if (String(calc.regraArred) === "0.90") {
+            var baseInt = Math.floor(unitBruto);
+            var cand = baseInt + 0.90;
+            unitFinal = cand >= unitBruto ? cand : Math.max(0.90, baseInt + 1.90);
+          } else {
+            var passo = parseFloat(calc.regraArred) || 1;
+            unitFinal = Math.ceil(unitBruto / passo) * passo;
+          }
+        }
+        var total = unitFinal * qtd;
+        var codigo = gerarCodigo(calc.horas, calc.minutos, calc.gramas, calc.filId, qtd, config.codeMode);
+
+        return {
+          custoFil: custoFil,
+          custoEnergia: custoEnergia,
+          custoMaq: custoMaq,
+          custoBase: custoBase,
+          margem: margem,
+          accItens: acc.itens,
+          accPorPeca: acc.totalPorPeca,
+          accTotal: acc.totalPorPeca * qtd,
+          unitFinal: unitFinal,
+          total: total,
+          qtd: qtd,
+          codigo: codigo
+        };
+      }
+
+      function buildWaMessage(res) {
+        var linhas = [];
+        var nomeLoja = (config.brand || "").trim();
+        linhas.push(nomeLoja ? ("Olá! Segue o orçamento da *" + nomeLoja + "*:") : "Olá! Segue o orçamento:");
+        if (calc.desc.trim()) linhas.push("📦 Projeto: *" + calc.desc.trim() + "*");
+        if (res.qtd > 1) linhas.push("🔢 Quantidade: " + res.qtd + " unidades (" + fmtBRL(res.unitFinal) + " cada)");
+        if (config.mostrarAccWa && res.accItens.length > 0) {
+          var accTxt = res.accItens.map(function (it) {
+            return it.qtd + "x " + it.nome;
+          }).join(", ");
+          linhas.push("🧩 Acessórios: " + accTxt);
+        }
+        linhas.push("💰 *Valor total: " + fmtBRL(res.total) + "*");
+        linhas.push("Ref.: " + res.codigo);
+        return linhas.join("\n");
+      }
+
+      function renderCalcAcessorios() {
+        var el = byId("calc-acc-list");
+        if (!config.acessorios.length) {
+          el.innerHTML = '<p style="font-size:12px;color:var(--muted);">Nenhum acessório cadastrado. Adicione em Config.</p>';
+          return;
+        }
+        var html = "";
+        for (var i = 0; i < config.acessorios.length; i++) {
+          var a = config.acessorios[i];
+          var q = Math.max(0, parseInt(calc.acessoriosQtd[a.id], 10) || 0);
+          html += '<div class="acc-row' + (q > 0 ? ' selected' : '') + '">' +
+            '<div class="acc-info">' +
+              '<div class="acc-name">' + escapeHtml(a.nome) + '</div>' +
+              '<div class="acc-price">+' + fmtBRL(a.valor) + ' / un</div>' +
+            '</div>' +
+            '<div class="qty-ctrl">' +
+              '<button type="button" class="qty-btn" data-acc-act="dec" data-acc-id="' + escapeAttr(a.id) + '">−</button>' +
+              '<span class="qty-val">' + q + '</span>' +
+              '<button type="button" class="qty-btn" data-acc-act="inc" data-acc-id="' + escapeAttr(a.id) + '">+</button>' +
+            '</div>' +
+          '</div>';
+        }
+        el.innerHTML = html;
+      }
+
+      function renderCalc() {
+        var res = compute();
+        byId("res-total").textContent = fmtBRL(res.total);
+        byId("res-unit").textContent = res.qtd + (res.qtd === 1 ? " peça" : " peças") + " • " + fmtBRL(res.unitFinal) + " / un";
+        byId("res-code").textContent = res.codigo;
+
+        // Painel acessórios (check)
+        byId("chk-acc").checked = calc.accAtivo;
+        byId("panel-acc").classList.toggle("open", calc.accAtivo);
+        byId("acc-total-badge").textContent = fmtBRL(res.accTotal);
+        if (res.accPorPeca > 0) {
+          byId("acc-summary-row").style.display = "flex";
+          byId("acc-sum-mode").textContent = res.qtd > 1 ? (res.qtd + "x " + fmtBRL(res.accPorPeca)) : "por peça";
+          byId("acc-sum-val").textContent = fmtBRL(res.accTotal);
+        } else {
+          byId("acc-summary-row").style.display = "none";
+        }
+
+        // Painel arredondamento
+        byId("chk-round").checked = calc.arredAtivo;
+        byId("panel-round").classList.toggle("open", calc.arredAtivo);
+        var rBtns = document.querySelectorAll("#round-opts .opt-btn");
+        for (var r = 0; r < rBtns.length; r++) {
+          rBtns[r].classList.toggle("active", rBtns[r].getAttribute("data-rval") === String(calc.regraArred));
+        }
+
+        // Painel margem
+        byId("wrap-margin-toggle").style.display = config.mostrarMargem ? "flex" : "none";
+        byId("chk-margin").checked = calc.margemAtiva;
+        var panM = byId("panel-margin");
+        panM.classList.toggle("open", calc.margemAtiva && config.mostrarMargem);
+        if (calc.margemAtiva) {
+          var mBtns = document.querySelectorAll("#margin-opts .opt-btn");
+          var bateu = false;
+          for (var m = 0; m < mBtns.length; m++) {
+            var ativo = Math.abs(Number(calc.margemValor) - Number(mBtns[m].getAttribute("data-mval"))) < 0.001;
+            mBtns[m].classList.toggle("active", ativo);
+            if (ativo) bateu = true;
+          }
+          var mTitle = panM.querySelector(".expand-title");
+          if (mTitle) {
+            mTitle.textContent = bateu
+              ? "Margem de lucro"
+              : "Margem de lucro (" + fmtNum(calc.margemValor, calc.margemValor % 1 === 0 ? 0 : 1) + "% do histórico)";
+          }
+        }
+
+        // Custos internos
+        var cBox = byId("costs-box");
+        if (config.mostrarCustos) {
+          var rows = [
+            '<div class="costs-row"><span>Filamento (un)</span><strong>' + fmtBRL(res.custoFil) + '</strong></div>',
+            '<div class="costs-row"><span>Energia + Máquina (un)</span><strong>' + fmtBRL(res.custoEnergia + res.custoMaq) + '</strong></div>'
+          ];
+          if (res.accPorPeca > 0) {
+            rows.push('<div class="costs-row"><span>Acessórios (un)</span><strong>' + fmtBRL(res.accPorPeca) + '</strong></div>');
+          }
+          if (config.mostrarMargem || calc.margemDoHistorico) {
+            rows.push('<div class="costs-row"><span>Margem aplicada</span><strong>' + fmtNum(res.margem, res.margem % 1 === 0 ? 0 : 1) + '%</strong></div>');
+          }
+          cBox.innerHTML = rows.join("");
+          cBox.style.display = "block";
+        } else {
+          cBox.style.display = "none";
+        }
+
+        var msg = buildWaMessage(res);
+        byId("wa-preview").value = msg;
+        byId("btn-wa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+      }
+
+      function syncCalcInputs() {
+        byId("inp-desc").value = calc.desc;
+        byId("inp-horas").value = calc.horas;
+        byId("inp-minutos").value = calc.minutos;
+        byId("inp-gramas").value = calc.gramas;
+        byId("inp-fil").value = calc.filId;
+        byId("inp-qtd").value = calc.qtd;
+        renderCalcAcessorios();
+        renderCalc();
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function escapeAttr(s) { return escapeHtml(s); }
+
+      function renderHeader() {
+        var brandEl = byId("header-brand");
+        var subEl = byId("header-sub");
+        var brandText = (config.brand || "").trim();
+        var subText = (config.instagram || "").trim();
+        brandEl.textContent = brandText;
+        brandEl.style.display = brandText ? "" : "none";
+        subEl.textContent = subText || ""; subEl.style.display = subText ? "" : "none";
+        var logoData = localStorage.getItem(KEY_LOGO);
+        var box = byId("header-logo");
+        var cfgBox = byId("cfg-logo-preview");
+        if (logoData) {
+          box.innerHTML = '<img src="' + logoData + '" alt="Logo">';
+          if (cfgBox) cfgBox.innerHTML = '<img src="' + logoData + '" alt="Logo">';
+        } else {
+          box.textContent = "3D";
+          if (cfgBox) cfgBox.textContent = "3D";
+        }
+      }
+
+      function renderHistory() {
+        var termo = limparTermoBusca(byId("hist-search").value);
+        var buscado = termo ? decodificarCodigo(termo) : null;
+        var filtrados = historico.filter(function (it) {
+          if (!termo) return true;
+          var desc = String(it.desc || "").toUpperCase();
+          var cod = String(it.codigo || "").toUpperCase();
+          if (desc.includes(termo) || cod.includes(termo)) return true;
+          if (!buscado || !cod) return false;
+          var doItem = decodificarCodigo(cod);
+          if (!doItem) return false;
+          var mTP = doItem.minutosTotais === buscado.minutosTotais && doItem.gramas === buscado.gramas;
+          var mMat = !buscado.material || !doItem.material || doItem.material === buscado.material;
+          var mQtd = buscado.quantidade == null || doItem.quantidade == null || doItem.quantidade === buscado.quantidade;
+          return mTP && mMat && mQtd;
+        });
+
+        byId("hist-count").textContent = filtrados.length;
+        var el = byId("hist-list");
+        if (!filtrados.length) {
+          el.innerHTML = '<p style="font-size:13px;color:var(--muted);text-align:center;padding:12px 0;">Nenhum orçamento encontrado.</p>';
+          return;
+        }
+        var html = "";
+        for (var i = 0; i < filtrados.length; i++) {
+          var it = filtrados[i];
+          var origIdx = historico.indexOf(it);
+          var accTags = "";
+          if (Array.isArray(it.acessorios) && it.acessorios.length) {
+            accTags = '<span class="tag tag-acc">+' + it.acessorios.length + ' acess. (' + fmtBRL(it.accTotal || 0) + ')</span>';
+          }
+          html += '<div class="hist-item">' +
+            '<div class="hist-head">' +
+              '<div><div class="hist-desc">' + escapeHtml(it.desc || "Sem descrição") + '</div>' +
+              '<div style="font-size:11px;color:var(--muted);">' + escapeHtml(it.data || "") + '</div></div>' +
+              '<div class="hist-price">' + fmtBRL(it.total) + '</div>' +
+            '</div>' +
+            '<div class="hist-tags">' +
+              (it.codigo ? '<span class="tag tag-code" data-act="copy-code" data-code="' + escapeAttr(it.codigo) + '">' + escapeHtml(it.codigo) + '</span>' : '') +
+              '<span class="tag">' + (it.horas || 0) + 'h ' + (it.minutos || 0) + 'm • ' + (it.gramas || 0) + 'g</span>' +
+              '<span class="tag">' + String(it.filId || "pla").toUpperCase() + ' ×' + (it.qtd || 1) + '</span>' +
+              ((config.mostrarMargem || config.mostrarCustos) && it.margemValor != null ? '<span class="tag">Margem ' + fmtNum(it.margemValor, 0) + '%</span>' : '') +
+              accTags +
+            '</div>' +
+            '<div class="hist-actions">' +
+              '<button type="button" class="btn btn-green btn-sm" data-act="open" data-idx="' + origIdx + '">Abrir</button>' +
+              '<button type="button" class="btn btn-danger-soft btn-sm" data-act="del" data-idx="' + origIdx + '">Excluir</button>' +
+            '</div>' +
+          '</div>';
+        }
+        el.innerHTML = html;
+      }
+
+      function renderCfgAcessorios() {
+        var el = byId("cfg-acc-list");
+        var html = "";
+        for (var i = 0; i < config.acessorios.length; i++) {
+          var a = config.acessorios[i];
+          html += '<div class="cfg-acc-item" data-idx="' + i + '">' +
+            '<input type="text" class="cfg-acc-nome" value="' + escapeAttr(a.nome) + '" placeholder="Nome do acessório">' +
+            '<input type="number" class="cfg-acc-val" step="0.01" min="0" value="' + Number(a.valor || 0).toFixed(2) + '" placeholder="R$">' +
+            '<button type="button" class="btn-icon" data-del-acc="' + i + '">×</button>' +
+          '</div>';
+        }
+        el.innerHTML = html;
+      }
+
+      function syncConfigInputs() {
+        byId("cfg-brand").value = config.brand != null ? config.brand : "";
+        byId("cfg-instagram").value = config.instagram != null ? config.instagram : "";
+        byId("cfg-senha").value = "";
+        byId("cfg-pla").value = config.pla;
+        byId("cfg-petg").value = config.petg;
+        byId("cfg-tpu").value = config.tpu;
+        byId("cfg-kwh").value = config.kwh;
+        byId("cfg-watts").value = config.watts;
+        byId("cfg-dep").value = config.depHora;
+        byId("cfg-margem").value = config.margemPadrao;
+        byId("cfg-show-custos").checked = Boolean(config.mostrarCustos);
+        byId("cfg-show-margem").checked = Boolean(config.mostrarMargem);
+        byId("cfg-code-mode").value = config.codeMode || "direto";
+        byId("cfg-show-acc-wa").checked = config.mostrarAccWa !== false;
+        renderCfgAcessorios();
+      }
+
+      function switchTab(tabName) {
+        var btns = document.querySelectorAll(".tab-btn");
+        var panels = document.querySelectorAll(".tab-panel");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === tabName);
+        }
+        for (var j = 0; j < panels.length; j++) {
+          panels[j].classList.toggle("active", panels[j].id === "tab-" + tabName);
+        }
+        if (tabName !== "config") {
+          configUnlocked = false;
+          byId("config-lock").style.display = "block";
+          byId("config-content").style.display = "none";
+          byId("cfg-pin-input").value = "";
+        }
+        if (tabName === "historico") renderHistory();
+      }
+
+      function bindEvents() {
+        // Tabs
+        var tabBtns = document.querySelectorAll(".tab-btn");
+        for (var i = 0; i < tabBtns.length; i++) {
+          tabBtns[i].addEventListener("click", function () {
+            switchTab(this.getAttribute("data-tab"));
+          });
+        }
+
+        // Inputs calculadora
+        byId("inp-desc").addEventListener("input", function () { calc.desc = this.value; renderCalc(); });
+        byId("inp-horas").addEventListener("input", function () { calc.horas = parseInt(this.value, 10) || 0; renderCalc(); });
+        byId("inp-minutos").addEventListener("input", function () { calc.minutos = parseInt(this.value, 10) || 0; renderCalc(); });
+        byId("inp-gramas").addEventListener("input", function () { calc.gramas = parseFloat(this.value) || 0; renderCalc(); });
+        byId("inp-fil").addEventListener("change", function () { calc.filId = this.value; renderCalc(); });
+        byId("inp-qtd").addEventListener("input", function () { calc.qtd = Math.max(1, parseInt(this.value, 10) || 1); renderCalc(); });
+
+        // Check acessórios
+        byId("chk-acc").addEventListener("change", function () {
+          calc.accAtivo = this.checked;
+          if (!calc.accAtivo) {
+            calc.acessoriosQtd = {};
+            renderCalcAcessorios();
+          }
+          renderCalc();
+        });
+
+        // Acessórios (+/-) na calculadora
+        byId("calc-acc-list").addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-acc-act]");
+          if (!btn) return;
+          var id = btn.getAttribute("data-acc-id");
+          var act = btn.getAttribute("data-acc-act");
+          var cur = parseInt(calc.acessoriosQtd[id], 10) || 0;
+          calc.acessoriosQtd[id] = act === "inc" ? cur + 1 : Math.max(0, cur - 1);
+          renderCalcAcessorios();
+          renderCalc();
+        });
+
+        // Exemplo
+        byId("btn-test-example").addEventListener("click", function () {
+          calc.desc = "Chaveiro NFC + Argola";
+          calc.horas = 3;
+          calc.minutos = 20;
+          calc.gramas = 70;
+          calc.filId = "pla";
+          calc.qtd = 1;
+          calc.accAtivo = true;
+          calc.arredAtivo = false;
+          calc.margemAtiva = false;
+          calc.margemDoHistorico = false;
+          calc.margemValor = config.margemPadrao;
+          calc.acessoriosQtd = { nfc: 1, argola: 1 };
+          syncCalcInputs();
+          showToast("Exemplo carregado!", "green");
+        });
+
+        // Arredondamento
+        byId("chk-round").addEventListener("change", function () {
+          calc.arredAtivo = this.checked;
+          renderCalc();
+        });
+        byId("round-opts").addEventListener("click", function (e) {
+          var b = e.target.closest(".opt-btn");
+          if (!b) return;
+          calc.regraArred = b.getAttribute("data-rval");
+          renderCalc();
+        });
+
+        // Margem
+        byId("chk-margin").addEventListener("change", function () {
+          calc.margemAtiva = this.checked;
+          calc.margemDoHistorico = false;
+          renderCalc();
+        });
+        byId("margin-opts").addEventListener("click", function (e) {
+          var b = e.target.closest(".opt-btn");
+          if (!b) return;
+          calc.margemValor = Number(b.getAttribute("data-mval"));
+          calc.margemDoHistorico = false;
+          renderCalc();
+        });
+
+        // Copiar código ao clicar no badge
+        byId("res-code").addEventListener("click", function () {
+          var cod = this.textContent;
+          if (navigator.clipboard) navigator.clipboard.writeText(cod);
+          showToast("Código copiado: " + cod, "orange");
+        });
+
+        // Salvar no histórico
+        byId("btn-save").addEventListener("click", function () {
+          var res = compute();
+          var item = {
+            data: new Date().toLocaleString("pt-BR"),
+            desc: calc.desc.trim() || "Peça 3D",
+            horas: calc.horas,
+            minutos: calc.minutos,
+            gramas: calc.gramas,
+            filId: calc.filId,
+            qtd: res.qtd,
+            accAtivo: calc.accAtivo,
+            arredAtivo: calc.arredAtivo,
+            regraArred: calc.regraArred,
+            margemAtiva: Boolean(calc.margemAtiva || calc.margemDoHistorico),
+            margemValor: res.margem,
+            acessorios: res.accItens,
+            accTotal: res.accTotal,
+            total: res.total,
+            codigo: res.codigo
+          };
+          historico.unshift(item);
+          saveJSON(KEY_HIST, historico);
+          showToast("Salvo no histórico!", "green");
+        });
+
+        // Copiar orçamento
+        byId("btn-copy").addEventListener("click", function () {
+          var txt = byId("wa-preview").value;
+          if (navigator.clipboard) navigator.clipboard.writeText(txt);
+          showToast("Orçamento copiado!", "green");
+        });
+
+        // Limpar calculadora
+        byId("btn-clear").addEventListener("click", function () {
+          calc.desc = "";
+          calc.horas = 0;
+          calc.minutos = 0;
+          calc.gramas = 0;
+          calc.qtd = 1;
+          calc.accAtivo = false;
+          calc.arredAtivo = false;
+          calc.margemAtiva = false;
+          calc.margemDoHistorico = false;
+          calc.margemValor = config.margemPadrao;
+          calc.acessoriosQtd = {};
+          syncCalcInputs();
+          showToast("Campos limpos!");
+        });
+
+        // Histórico: busca & decodificador
+        byId("hist-search").addEventListener("input", renderHistory);
+        byId("btn-toggle-decoder").addEventListener("click", function () {
+          byId("decoder-panel").classList.toggle("open");
+        });
+        byId("decoder-input").addEventListener("input", function () {
+          var out = byId("decoder-output");
+          var dec = decodificarCodigo(this.value);
+          if (!this.value.trim()) { out.style.display = "none"; return; }
+          if (!dec) {
+            out.style.display = "block";
+            out.textContent = "Código não reconhecido.";
+            return;
+          }
+          out.style.display = "block";
+          out.innerHTML =
+            "Formato: <strong>" + dec.formato + "</strong> • " +
+            dec.horas + "h " + dec.minutos + "min (" + dec.minutosTotais + " min) • " +
+            dec.gramas + "g" +
+            (dec.material ? " • " + dec.material : "") +
+            (dec.quantidade ? " • " + dec.quantidade + "x" : "");
+        });
+
+        // Histórico ações (abrir / excluir / copiar código)
+        byId("hist-list").addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-act]");
+          if (!btn) return;
+          var act = btn.getAttribute("data-act");
+          if (act === "copy-code") {
+            var c = btn.getAttribute("data-code");
+            if (navigator.clipboard) navigator.clipboard.writeText(c);
+            showToast("Código copiado: " + c, "orange");
+            return;
+          }
+          var idx = parseInt(btn.getAttribute("data-idx"), 10);
+          var it = historico[idx];
+          if (!it) return;
+          if (act === "del") {
+            historico.splice(idx, 1);
+            saveJSON(KEY_HIST, historico);
+            renderHistory();
+            showToast("Orçamento excluído.");
+          } else if (act === "open") {
+            var temMargemSalva = (it.margemValor != null) || (it.margem != null);
+            var mSalva = temMargemSalva
+              ? Number(it.margemValor != null ? it.margemValor : it.margem)
+              : config.margemPadrao;
+            if (!isFinite(mSalva) || mSalva < 0) mSalva = config.margemPadrao;
+
+            calc.desc = it.desc || "";
+            calc.horas = parseInt(it.horas, 10) || 0;
+            calc.minutos = parseInt(it.minutos, 10) || 0;
+            calc.gramas = Number(it.gramas) || 0;
+            calc.filId = it.filId || "pla";
+            calc.qtd = parseInt(it.qtd, 10) || 1;
+            calc.arredAtivo = Boolean(it.arredAtivo);
+            calc.regraArred = it.regraArred || "1.00";
+            calc.margemValor = mSalva;
+            calc.margemAtiva = Boolean(config.mostrarMargem && (it.margemAtiva || temMargemSalva));
+            calc.margemDoHistorico = Boolean(!config.mostrarMargem && temMargemSalva);
+
+            calc.acessoriosQtd = {};
+            var temAcc = false;
+            if (Array.isArray(it.acessorios)) {
+              for (var a = 0; a < it.acessorios.length; a++) {
+                var accIt = it.acessorios[a];
+                if (accIt.id) {
+                  calc.acessoriosQtd[accIt.id] = parseInt(accIt.qtd, 10) || 1;
+                  temAcc = true;
+                }
+              }
+            }
+            calc.accAtivo = Boolean(it.accAtivo || temAcc);
+            syncCalcInputs();
+            switchTab("calculadora");
+            showToast("Orçamento carregado (" + fmtNum(mSalva, mSalva % 1 === 0 ? 0 : 1) + "% margem)!", "green");
+          }
+        });
+
+        // Exportar TSV
+        byId("btn-copy-tsv").addEventListener("click", function () {
+          var linhas = ["Data	Descrição	Horas	Minutos	Gramas	Material	Qtd	Acessórios	Total	Código"];
+          for (var i = 0; i < historico.length; i++) {
+            var it = historico[i];
+            var accResumo = Array.isArray(it.acessorios)
+              ? it.acessorios.map(function (a) { return a.qtd + "x " + a.nome; }).join(", ")
+              : "";
+            linhas.push([
+              it.data || "",
+              it.desc || "",
+              it.horas || 0,
+              it.minutos || 0,
+              it.gramas || 0,
+              String(it.filId || "pla").toUpperCase(),
+              it.qtd || 1,
+              accResumo,
+              String(Number(it.total || 0).toFixed(2)).replace(".", ","),
+              it.codigo || ""
+            ].join("\t"));
+          }
+          if (navigator.clipboard) navigator.clipboard.writeText(linhas.join("\n"));
+          showToast("TSV copiado para colar na planilha!", "green");
+        });
+
+        // Limpar histórico
+        byId("btn-clear-hist").addEventListener("click", function () {
+          if (!historico.length) return;
+          historico = [];
+          saveJSON(KEY_HIST, historico);
+          renderHistory();
+          showToast("Histórico limpo!");
+        });
+
+        // Config unlock/lock
+        byId("btn-unlock-cfg").addEventListener("click", function () {
+          var pin = byId("cfg-pin-input").value;
+          if (pin === String(config.senha || "3311")) {
+            configUnlocked = true;
+            byId("config-lock").style.display = "none";
+            byId("config-content").style.display = "block";
+            syncConfigInputs();
+          } else {
+            showToast("Senha incorreta!", "orange");
+          }
+        });
+        byId("btn-lock-cfg").addEventListener("click", function () {
+          switchTab("calculadora");
+        });
+
+        // Upload / remover logomarca
+        byId("cfg-logo-input").addEventListener("change", function () {
+          var file = this.files && this.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              localStorage.setItem(KEY_LOGO, ev.target.result);
+              renderHeader();
+              showToast("Logomarca atualizada!", "green");
+            } catch (err) {
+              showToast("Imagem muito grande para salvar offline.", "orange");
+            }
+          };
+          reader.readAsDataURL(file);
+          this.value = "";
+        });
+        byId("btn-remove-logo").addEventListener("click", function () {
+          localStorage.removeItem(KEY_LOGO);
+          renderHeader();
+          showToast("Logomarca removida.");
+        });
+
+        // Adicionar acessório em Config
+        byId("btn-add-acc").addEventListener("click", function () {
+          var novoId = "acc_" + Date.now();
+          config.acessorios.push({ id: novoId, nome: "", valor: 1.00 });
+          renderCfgAcessorios();
+        });
+        byId("cfg-acc-list").addEventListener("click", function (e) {
+          var b = e.target.closest("[data-del-acc]");
+          if (!b) return;
+          var idx = parseInt(b.getAttribute("data-del-acc"), 10);
+          config.acessorios.splice(idx, 1);
+          renderCfgAcessorios();
+        });
+
+        // Salvar Config
+        byId("btn-save-cfg").addEventListener("click", function () {
+          config.brand = byId("cfg-brand").value.trim();
+          config.instagram = byId("cfg-instagram").value.trim();
+          var novaSenha = byId("cfg-senha").value.trim();
+          if (novaSenha) config.senha = novaSenha;
+
+          config.pla = parseFloat(byId("cfg-pla").value) || 0;
+          config.petg = parseFloat(byId("cfg-petg").value) || 0;
+          config.tpu = parseFloat(byId("cfg-tpu").value) || 0;
+          config.kwh = parseFloat(byId("cfg-kwh").value) || 0;
+          config.watts = parseFloat(byId("cfg-watts").value) || 0;
+          config.depHora = parseFloat(byId("cfg-dep").value) || 0;
+          config.margemPadrao = parseFloat(byId("cfg-margem").value) || 0;
+          config.mostrarCustos = byId("cfg-show-custos").checked;
+          config.mostrarMargem = byId("cfg-show-margem").checked;
+          config.codeMode = byId("cfg-code-mode").value;
+          config.mostrarAccWa = byId("cfg-show-acc-wa").checked;
+
+          var rows = document.querySelectorAll("#cfg-acc-list .cfg-acc-item");
+          var novosAcc = [];
+          for (var i = 0; i < rows.length; i++) {
+            var nome = rows[i].querySelector(".cfg-acc-nome").value.trim();
+            var valor = parseFloat(rows[i].querySelector(".cfg-acc-val").value) || 0;
+            if (!nome) continue;
+            var idAntigo = (config.acessorios[i] && config.acessorios[i].id) || ("acc_" + Date.now() + "_" + i);
+            novosAcc.push({ id: idAntigo, nome: nome, valor: valor });
+          }
+          config.acessorios = novosAcc;
+
+          saveJSON(KEY_CFG, config);
+          renderHeader();
+          renderCalcAcessorios();
+          renderCalc();
+          showToast("Configurações salvas!", "green");
+        });
+      }
+
+      renderHeader();
+      syncCalcInputs();
+      bindEvents();
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function (err) {
+          console.log('Service Worker falhou:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
